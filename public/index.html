@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sunny Side Bistro — Live Reservations</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.6rem; margin-bottom: 0; }
+  .sub { color: #666; margin-top: .25rem; }
+  .pill { display: inline-block; background: #e6f4ea; color: #137333; border-radius: 999px; padding: .2rem .7rem; font-size: .85rem; margin-top: .5rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+  th, td { text-align: left; padding: .5rem .25rem; border-bottom: 1px solid #ddd; }
+  th { color: #666; font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; }
+  .cancelled { color: #999; text-decoration: line-through; }
+  .empty { color: #666; margin-top: 1.5rem; }
+  footer { margin-top: 2rem; color: #888; font-size: .85rem; }
+</style>
+</head>
+<body>
+  <h1>☀️ Sunny Side Bistro</h1>
+  <p class="sub">Live table reservations — taken by our voice AI hotline.<br>
+  Call us, book a table, and watch it appear here in real time.</p>
+  <span class="pill" id="status">● Live — auto-refreshes every 10 seconds</span>
+  <div id="content"><p class="empty">Loading reservations…</p></div>
+  <footer>Sunny Side Bistro · 42 Maple Street, Springfield · Open Tue–Sun, 11 AM–9 PM (closed Mondays)<br>
+  A Twilio Voice AI Hackathon (Track 1) entry. Reservations are stored on this server — no phone numbers are shown here.</footer>
+<script>
+  async function load() {
+    try {
+      const res = await fetch('/bookings');
+      const data = await res.json();
+      const el = document.getElementById('content');
+      if (!data.bookings.length) {
+        el.innerHTML = '<p class="empty">No reservations yet — be the first to call!</p>';
+        return;
+      }
+      const rows = data.bookings.map(b =>
+        `<tr class="${b.status === 'cancelled' ? 'cancelled' : ''}">` +
+        `<td><strong>${b.id}</strong></td><td>${b.name}</td><td>${b.date}</td>` +
+        `<td>${b.time}</td><td>${b.party}</td><td>${b.status}</td></tr>`
+      ).join('');
+      el.innerHTML = `<table><thead><tr><th>Ref</th><th>Name</th><th>Date</th><th>Time</th><th>Party</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+    } catch (e) {
+      document.getElementById('status').textContent = '○ Could not reach the server — retrying…';
+    }
+  }
+  load();
+  setInterval(load, 10000);
+</script>
+</body>
+</html>
